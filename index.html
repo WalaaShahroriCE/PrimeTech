@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prime Tech - متجر الإلكترونيات</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            box-sizing: border-box;
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .slide-in {
+            animation: slideIn 0.3s ease-out;
+        }
+        @keyframes slideIn {
+            from { transform: translateX(-20px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        .product-card:hover {
+            transform: translateY(-5px);
+            transition: all 0.3s ease;
+        }
+        .category-btn.active {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4);
+            border-color: #f59e0b;
+        }
+        .product-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 0.5rem;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-gray-900 via-slate-800 to-gray-900 min-h-screen font-sans">
+    <!-- Navigation -->
+    <nav class="bg-gradient-to-r from-slate-900 via-purple-900 to-indigo-900 text-white shadow-2xl">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center gap-3">
+                    <div class="text-3xl">⚡</div>
+                    <h1 class="text-2xl font-bold">Prime Tech</h1>
+                </div>
+                <div class="flex items-center gap-4">
+                    <button onclick="toggleView('store')" id="storeBtn" class="px-4 py-2 rounded-lg bg-white bg-opacity-20 hover:bg-opacity-30 transition-colors backdrop-blur-sm">
+                        🛍️ المتجر
+                    </button>
+                    <div id="adminLoggedIn" class="hidden items-center gap-3">
+                        <span class="text-sm opacity-75">مرحباً أيها التاجر</span>
+                        <button onclick="adminLogout()" class="px-3 py-1 rounded bg-red-500 hover:bg-red-600 text-sm transition-colors">
+                            خروج
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span id="cartCount" class="bg-red-500 text-white rounded-full px-2 py-1 text-sm">0</span>
+                        <button onclick="toggleCart()" class="text-2xl hover:scale-110 transition-transform">🛒</button>
+                        <button onclick="showSecretAdminAccess()" class="text-xs opacity-30 hover:opacity-60 transition-opacity ml-2">
+                            ⚙️
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Store View -->
+    <div id="storeView" class="container mx-auto px-4 py-8">
+        <!-- Hero Section -->
+        <div class="bg-gradient-to-r from-amber-600 via-yellow-500 to-orange-500 text-white rounded-2xl p-8 mb-8 text-center shadow-2xl">
+            <h2 class="text-4xl font-bold mb-4">مرحباً بك في Prime Tech</h2>
+            <p class="text-xl opacity-90">أفضل الإلكترونيات بأسعار منافسة</p>
+        </div>
+
+        <!-- Categories -->
+        <div class="mb-8">
+            <h3 class="text-2xl font-bold text-white mb-4">الفئات</h3>
+            <div class="flex flex-wrap gap-3">
+                <button onclick="filterByCategory('all')" class="category-btn active px-6 py-3 rounded-full border-2 border-amber-400 bg-slate-800 text-white hover:border-amber-300 hover:bg-slate-700 transition-colors shadow-lg">
+                    جميع المنتجات
+                </button>
+                <button onclick="filterByCategory('keyboard')" class="category-btn px-6 py-3 rounded-full border-2 border-amber-400 bg-slate-800 text-white hover:border-amber-300 hover:bg-slate-700 transition-colors shadow-lg">
+                    ⌨️ لوحات المفاتيح
+                </button>
+                <button onclick="filterByCategory('mouse')" class="category-btn px-6 py-3 rounded-full border-2 border-amber-400 bg-slate-800 text-white hover:border-amber-300 hover:bg-slate-700 transition-colors shadow-lg">
+                    🖱️ الفأرة
+                </button>
+                <button onclick="filterByCategory('headphones')" class="category-btn px-6 py-3 rounded-full border-2 border-amber-400 bg-slate-800 text-white hover:border-amber-300 hover:bg-slate-700 transition-colors shadow-lg">
+                    🎧 السماعات
+                </button>
+                <button onclick="filterByCategory('monitor')" class="category-btn px-6 py-3 rounded-full border-2 border-amber-400 bg-slate-800 text-white hover:border-amber-300 hover:bg-slate-700 transition-colors shadow-lg">
+                    🖥️ الشاشات
+                </button>
+                <button onclick="filterByCategory('accessories')" class="category-btn px-6 py-3 rounded-full border-2 border-amber-400 bg-slate-800 text-white hover:border-amber-300 hover:bg-slate-700 transition-colors shadow-lg">
+                    🔌 الإكسسوارات
+                </button>
+            </div>
+        </div>
+
+        <!-- Search and Sort -->
+        <div class="bg-slate-800 rounded-xl shadow-2xl p-6 mb-8 border border-amber-400">
+            <div class="flex flex-col md:flex-row gap-4">
+                <div class="flex-1">
+                    <input type="text" id="searchInput" placeholder="البحث عن المنتجات..." 
+                           class="w-full px-4 py-3 border border-amber-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent bg-slate-800 text-white placeholder-gray-300"
+                           oninput="filterProducts()">
+                </div>
+                <select id="sortSelect" class="px-4 py-3 border border-amber-300 rounded-lg focus:ring-2 focus:ring-amber-500 bg-slate-800 text-white" onchange="sortProducts()">
+                    <option value="name">ترتيب حسب الاسم</option>
+                    <option value="price-low">السعر: من الأقل للأعلى</option>
+                    <option value="price-high">السعر: من الأعلى للأقل</option>
+                    <option value="rating">التقييم</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Products Grid -->
+        <div id="productsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <!-- Products will be rendered here -->
+        </div>
+    </div>
+
+    <!-- Admin View -->
+    <div id="adminView" class="container mx-auto px-4 py-8 hidden">
+        <div class="bg-white rounded-2xl shadow-lg p-6 mb-8">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-3xl font-bold text-gray-800">إدارة المنتجات</h2>
+                <div class="flex gap-3">
+                    <button onclick="adminLogout()" class="bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white px-4 py-2 rounded-lg transition-colors shadow-lg">
+                        🚪 تسجيل خروج
+                    </button>
+                    <button onclick="showPasswordSettings()" class="bg-gradient-to-r from-gray-700 to-gray-800 hover:from-gray-800 hover:to-gray-900 text-white px-4 py-2 rounded-lg transition-colors shadow-lg border border-amber-400">
+                        🔑 تغيير كلمة المرور
+                    </button>
+                    <button onclick="exportProducts()" class="bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white px-4 py-2 rounded-lg transition-colors shadow-lg">
+                        📤 تصدير المنتجات
+                    </button>
+                    <label class="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white px-4 py-2 rounded-lg transition-colors cursor-pointer shadow-lg">
+                        📥 استيراد المنتجات
+                        <input type="file" id="importFile" accept=".json" class="hidden" onchange="importProducts(event)">
+                    </label>
+                    <button onclick="showAddProduct()" class="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white px-4 py-2 rounded-lg transition-colors shadow-lg">
+                        ➕ إضافة منتج
+                    </button>
+                </div>
+            </div>
+
+
+
+            <!-- Admin Products List -->
+            <div id="adminProductsList" class="space-y-4">
+                <!-- Admin products will be rendered here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Product Modal -->
+    <div id="productModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 id="modalTitle" class="text-2xl font-bold text-gray-800">إضافة منتج جديد</h2>
+                    <button onclick="closeProductModal()" class="text-gray-500 hover:text-gray-700 text-2xl">✕</button>
+                </div>
+                
+                <form id="productForm" onsubmit="saveProduct(event)">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">اسم المنتج</label>
+                                <input type="text" id="productName" required 
+                                       class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">الفئة</label>
+                                <select id="productCategory" required 
+                                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                                    <option value="">اختر الفئة</option>
+                                    <option value="keyboard">لوحات المفاتيح</option>
+                                    <option value="mouse">الفأرة</option>
+                                    <option value="headphones">السماعات</option>
+                                    <option value="monitor">الشاشات</option>
+                                    <option value="accessories">الإكسسوارات</option>
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">السعر (شيكل)</label>
+                                <input type="number" id="productPrice" required min="0" step="0.01" 
+                                       class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">الكمية المتوفرة</label>
+                                <input type="number" id="productStock" required min="0" 
+                                       class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">التقييم (1-5)</label>
+                                <input type="number" id="productRating" min="1" max="5" step="0.1" value="4.5" 
+                                       class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">صورة المنتج</label>
+                                <div class="space-y-3">
+                                    <input type="text" id="productImagePath" placeholder="مسار الصورة (مثال: images/keyboard1.jpg)" 
+                                           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                                           onchange="previewImageFromPath()">
+                                    <div class="text-center text-gray-500">أو</div>
+                                    <input type="file" id="productImageFile" accept="image/*" 
+                                           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                                           onchange="previewImageFromFile(event)">
+                                    <div class="text-xs text-gray-500">
+                                        💡 نصيحة: احفظ الصورة في مجلد "images" واكتب المسار في الحقل الأول
+                                    </div>
+                                </div>
+                                <div id="imagePreview" class="mt-3 hidden">
+                                    <img id="previewImg" src="" alt="معاينة الصورة" class="w-32 h-32 object-cover rounded-lg border">
+                                    <button type="button" onclick="removeImagePreview()" class="mt-2 text-red-600 hover:text-red-800 text-sm">
+                                        🗑️ إزالة الصورة
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">الوصف</label>
+                                <textarea id="productDescription" rows="4" required 
+                                          class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"></textarea>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">الميزات (كل ميزة في سطر)</label>
+                                <textarea id="productFeatures" rows="4" placeholder="ميزة 1&#10;ميزة 2&#10;ميزة 3" 
+                                          class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"></textarea>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">الشركة المصنعة</label>
+                                <input type="text" id="productBrand" 
+                                       class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">رقم الموديل</label>
+                                <input type="text" id="productModel" 
+                                       class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex gap-3 mt-6">
+                        <button type="submit" class="flex-1 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white py-2 px-4 rounded-lg transition-colors shadow-lg">
+                            حفظ المنتج
+                        </button>
+                        <button type="button" onclick="closeProductModal()" class="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">
+                            إلغاء
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Shopping Cart Modal -->
+    <div id="cartModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800">سلة التسوق</h2>
+                    <button onclick="toggleCart()" class="text-gray-500 hover:text-gray-700 text-2xl">✕</button>
+                </div>
+                
+                <div id="cartItems" class="space-y-4 mb-6">
+                    <!-- Cart items will be rendered here -->
+                </div>
+                
+                <div class="border-t pt-4">
+                    <div class="flex justify-between items-center text-xl font-bold mb-4">
+                        <span>المجموع:</span>
+                        <span id="cartTotal">0 شيكل</span>
+                    </div>
+                    <button onclick="checkout()" class="w-full bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white py-3 rounded-lg transition-colors shadow-lg">
+                        إتمام الشراء
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Login Modal -->
+    <div id="adminLoginModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full">
+            <div class="p-6">
+                <div class="text-center mb-6">
+                    <div class="text-4xl mb-3">🔐</div>
+                    <h2 class="text-2xl font-bold text-gray-800">تسجيل دخول التاجر</h2>
+                    <p class="text-gray-600 mt-2">أدخل كلمة المرور للوصول لإدارة المنتجات</p>
+                </div>
+                
+                <form id="adminLoginForm" onsubmit="adminLogin(event)">
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">كلمة المرور</label>
+                        <input type="password" id="adminPassword" required 
+                               class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                               placeholder="أدخل كلمة المرور">
+                    </div>
+                    
+                    <div class="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4">
+                        <p class="text-sm text-blue-700">
+                            💡 <strong>كلمة المرور الافتراضية:</strong> admin123
+                        </p>
+                        <p class="text-xs text-blue-600 mt-1">
+                            يمكنك تغييرها من إعدادات الإدارة
+                        </p>
+                    </div>
+                    
+                    <div class="flex gap-3">
+                        <button type="submit" class="flex-1 bg-gradient-to-r from-purple-500 to-indigo-500 hover:from-purple-600 hover:to-indigo-600 text-white py-3 rounded-lg transition-colors shadow-md">
+                            دخول
+                        </button>
+                        <button type="button" onclick="closeAdminLogin()" class="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">
+                            إلغاء
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Password Settings Modal -->
+    <div id="passwordModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full">
+            <div class="p-6">
+                <div class="text-center mb-6">
+                    <div class="text-4xl mb-3">🔑</div>
+                    <h2 class="text-2xl font-bold text-gray-800">تغيير كلمة المرور</h2>
+                    <p class="text-gray-600 mt-2">أدخل كلمة المرور الجديدة</p>
+                </div>
+                
+                <form id="passwordForm" onsubmit="changePassword(event)">
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">كلمة المرور الحالية</label>
+                        <input type="password" id="currentPassword" required 
+                               class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                               placeholder="أدخل كلمة المرور الحالية">
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">كلمة المرور الجديدة</label>
+                        <input type="password" id="newPassword" required minlength="6"
+                               class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                               placeholder="أدخل كلمة المرور الجديدة">
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">تأكيد كلمة المرور</label>
+                        <input type="password" id="confirmPassword" required minlength="6"
+                               class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                               placeholder="أعد إدخال كلمة المرور الجديدة">
+                    </div>
+                    
+                    <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-3 mb-4">
+                        <p class="text-sm text-yellow-700">
+                            ⚠️ تأكد من حفظ كلمة المرور الجديدة في مكان آمن
+                        </p>
+                    </div>
+                    
+                    <div class="flex gap-3">
+                        <button type="submit" class="flex-1 bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white py-3 rounded-lg transition-colors shadow-md">
+                            تغيير كلمة المرور
+                        </button>
+                        <button type="button" onclick="closePasswordModal()" class="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">
+                            إلغاء
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Container -->
+    <div id="notificationContainer" class="fixed top-4 right-4 z-50 space-y-2"></div>
+
+    <script>
+        let products = [];
+        let cart = [];
+        let editingProductId = null;
+        let currentCategory = 'all';
+        let isAdminLoggedIn = false;
+        let adminPassword = 'admin123'; // Default password
+
+        // Show notification
+        function showNotification(message, type = 'info') {
+            const container = document.getElementById('notificationContainer');
+            const notification = document.createElement('div');
+            
+            const bgColor = type === 'success' ? 'bg-green-500' : type === 'error' ? 'bg-red-500' : 'bg-blue-500';
+            
+            notification.className = `${bgColor} text-white px-6 py-3 rounded-lg shadow-lg transform translate-x-full transition-transform duration-300 max-w-sm`;
+            notification.innerHTML = `
+                <div class="flex items-center justify-between">
+                    <span class="text-sm font-medium">${message}</span>
+                    <button onclick="this.parentElement.parentElement.remove()" class="mr-2 text-white hover:text-gray-200">
+                        ✕
+                    </button>
+                </div>
+            `;
+            
+            container.appendChild(notification);
+            
+            // Animate in
+            setTimeout(() => {
+                notification.classList.remove('translate-x-full');
+            }, 100);
+            
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                if (notification.parentElement) {
+                    notification.classList.add('translate-x-full');
+                    setTimeout(() => {
+                        if (notification.parentElement) {
+                            notification.remove();
+                        }
+                    }, 300);
+                }
+            }, 5000);
+        }
+
+        // Load admin password from localStorage
+        function loadAdminPassword() {
+            const savedPassword = localStorage.getItem('primetech_admin_password');
+            if (savedPassword) {
+                adminPassword = savedPassword;
+            }
+        }
+
+        // Save admin password to localStorage
+        function saveAdminPassword() {
+            localStorage.setItem('primetech_admin_password', adminPassword);
+        }
+
+        // Show secret admin access (hidden feature)
+        function showSecretAdminAccess() {
+            showAdminLogin();
+        }
+
+        // Show admin login modal
+        function showAdminLogin() {
+            if (isAdminLoggedIn) {
+                toggleView('admin');
+                return;
+            }
+            
+            document.getElementById('adminLoginModal').classList.remove('hidden');
+            document.getElementById('adminLoginModal').classList.add('flex');
+            document.getElementById('adminPassword').focus();
+        }
+
+        // Close admin login modal
+        function closeAdminLogin() {
+            document.getElementById('adminLoginModal').classList.add('hidden');
+            document.getElementById('adminLoginModal').classList.remove('flex');
+            document.getElementById('adminPassword').value = '';
+        }
+
+        // Admin login
+        function adminLogin(event) {
+            event.preventDefault();
+            const enteredPassword = document.getElementById('adminPassword').value;
+            
+            if (enteredPassword === adminPassword) {
+                isAdminLoggedIn = true;
+                closeAdminLogin();
+                toggleView('admin');
+                updateAdminUI();
+                showNotification('🎉 مرحباً بك في لوحة الإدارة!', 'success');
+            } else {
+                showNotification('❌ كلمة المرور غير صحيحة', 'error');
+                document.getElementById('adminPassword').value = '';
+                document.getElementById('adminPassword').focus();
+            }
+        }
+
+        // Admin logout
+        function adminLogout() {
+            isAdminLoggedIn = false;
+            toggleView('store');
+            updateAdminUI();
+            showNotification('👋 تم تسجيل الخروج بنجاح', 'info');
+        }
+
+        // Update admin UI
+        function updateAdminUI() {
+            const adminBtn = document.getElementById('adminBtn');
+            const adminLoggedIn = document.getElementById('adminLoggedIn');
+            
+            if (isAdminLoggedIn) {
+                adminBtn.classList.add('hidden');
+                adminLoggedIn.classList.remove('hidden');
+                adminLoggedIn.classList.add('flex');
+            } else {
+                adminBtn.classList.remove('hidden');
+                adminLoggedIn.classList.add('hidden');
+                adminLoggedIn.classList.remove('flex');
+            }
+        }
+
+        // Show password settings modal
+        function showPasswordSettings() {
+            document.getElementById('passwordModal').classList.remove('hidden');
+            document.getElementById('passwordModal').classList.add('flex');
+            document.getElementById('currentPassword').focus();
+        }
+
+        // Close password modal
+        function closePasswordModal() {
+            document.getElementById('passwordModal').classList.add('hidden');
+            document.getElementById('passwordModal').classList.remove('flex');
+            document.getElementById('passwordForm').reset();
+        }
+
+        // Change password
+        function changePassword(event) {
+            event.preventDefault();
+            
+            const currentPass = document.getElementById('currentPassword').value;
+            const newPass = document.getElementById('newPassword').value;
+            const confirmPass = document.getElementById('confirmPassword').value;
+            
+            if (currentPass !== adminPassword) {
+                showNotification('❌ كلمة المرور الحالية غير صحيحة', 'error');
+                return;
+            }
+            
+            if (newPass !== confirmPass) {
+                showNotification('❌ كلمة المرور الجديدة غير متطابقة', 'error');
+                return;
+            }
+            
+            if (newPass.length < 6) {
+                showNotification('❌ كلمة المرور يجب أن تكون 6 أحرف على الأقل', 'error');
+                return;
+            }
+            
+            adminPassword = newPass;
+            saveAdminPassword();
+            closePasswordModal();
+            showNotification('✅ تم تغيير كلمة المرور بنجاح!', 'success');
+        }
+
+        // Initialize with sample data
+        function initializeSampleData() {
+            const sampleProducts = [
+                {
+                    id: '1',
+                    name: 'لوحة مفاتيح ميكانيكية RGB',
+                    category: 'keyboard',
+                    price: 299.99,
+                    description: 'لوحة مفاتيح ميكانيكية عالية الجودة مع إضاءة RGB قابلة للتخصيص',
+                    features: ['مفاتيح ميكانيكية', 'إضاءة RGB', 'مقاومة للماء', 'تصميم مريح'],
+                    brand: 'Corsair',
+                    model: 'K95 RGB',
+                    stock: 15,
+                    rating: 4.8,
+                    image: 'images/keyboard1.jpg',
+                    createdAt: new Date().toISOString()
+                },
+                {
+                    id: '2',
+                    name: 'فأرة ألعاب لاسلكية',
+                    category: 'mouse',
+                    price: 199.99,
+                    description: 'فأرة ألعاب لاسلكية عالية الدقة مع إضاءة RGB',
+                    features: ['لاسلكية', 'دقة عالية 16000 DPI', 'إضاءة RGB', 'بطارية طويلة المدى'],
+                    brand: 'Logitech',
+                    model: 'G Pro X',
+                    stock: 25,
+                    rating: 4.7,
+                    image: 'images/mouse1.jpg',
+                    createdAt: new Date().toISOString()
+                },
+                {
+                    id: '3',
+                    name: 'سماعات ألعاب احترافية',
+                    category: 'headphones',
+                    price: 399.99,
+                    description: 'سماعات ألعاب احترافية مع صوت محيطي 7.1',
+                    features: ['صوت محيطي 7.1', 'ميكروفون قابل للإزالة', 'مريحة للاستخدام الطويل', 'إلغاء الضوضاء'],
+                    brand: 'SteelSeries',
+                    model: 'Arctis Pro',
+                    stock: 12,
+                    rating: 4.9,
+                    image: 'images/headphones1.jpg',
+                    createdAt: new Date().toISOString()
+                }
+            ];
+
+            const savedProducts = localStorage.getItem('primetech_products');
+            if (!savedProducts) {
+                products = sampleProducts;
+                saveProducts();
+            }
+        }
+
+        // Load products from localStorage
+        function loadProducts() {
+            const savedProducts = localStorage.getItem('primetech_products');
+            if (savedProducts) {
+                products = JSON.parse(savedProducts);
+            }
+            renderProducts();
+            renderAdminProducts();
+        }
+
+        // Save products to localStorage
+        function saveProducts() {
+            localStorage.setItem('primetech_products', JSON.stringify(products));
+        }
+
+        // Load cart from localStorage
+        function loadCart() {
+            const savedCart = localStorage.getItem('primetech_cart');
+            if (savedCart) {
+                cart = JSON.parse(savedCart);
+            }
+            updateCartUI();
+        }
+
+        // Save cart to localStorage
+        function saveCart() {
+            localStorage.setItem('primetech_cart', JSON.stringify(cart));
+        }
+
+        // Preview image from path
+        function previewImageFromPath() {
+            const imagePath = document.getElementById('productImagePath').value;
+            if (imagePath) {
+                const preview = document.getElementById('imagePreview');
+                const previewImg = document.getElementById('previewImg');
+                
+                previewImg.src = imagePath;
+                previewImg.onerror = function() {
+                    alert('لا يمكن تحميل الصورة. تأكد من صحة المسار.');
+                    this.src = '';
+                    preview.classList.add('hidden');
+                };
+                previewImg.onload = function() {
+                    preview.classList.remove('hidden');
+                };
+                
+                // Clear file input
+                document.getElementById('productImageFile').value = '';
+            }
+        }
+
+        // Preview image from file
+        function previewImageFromFile(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const preview = document.getElementById('imagePreview');
+                    const previewImg = document.getElementById('previewImg');
+                    
+                    // Store the image data for saving
+                    const imageData = e.target.result;
+                    const fileName = `product_${Date.now()}_${file.name}`;
+                    
+                    previewImg.src = imageData;
+                    previewImg.dataset.filename = fileName;
+                    previewImg.dataset.base64 = imageData;
+                    preview.classList.remove('hidden');
+                    
+                    // Auto-set the path
+                    document.getElementById('productImagePath').value = `images/${fileName}`;
+                    
+                    showNotification(`✅ تم تحميل الصورة بنجاح! ستُحفظ تلقائياً عند حفظ المنتج`, 'success');
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Remove image preview
+        function removeImagePreview() {
+            document.getElementById('imagePreview').classList.add('hidden');
+            document.getElementById('previewImg').src = '';
+            document.getElementById('productImagePath').value = '';
+            document.getElementById('productImageFile').value = '';
+        }
+
+        // Toggle between store and admin views
+        function toggleView(view) {
+            const storeView = document.getElementById('storeView');
+            const adminView = document.getElementById('adminView');
+            const storeBtn = document.getElementById('storeBtn');
+
+            if (view === 'store') {
+                storeView.classList.remove('hidden');
+                adminView.classList.add('hidden');
+                storeBtn.classList.add('bg-white', 'bg-opacity-30');
+            } else if (view === 'admin' && isAdminLoggedIn) {
+                storeView.classList.add('hidden');
+                adminView.classList.remove('hidden');
+                storeBtn.classList.remove('bg-white', 'bg-opacity-30');
+                renderAdminProducts();
+            } else {
+                // If trying to access admin without login, show login modal
+                showAdminLogin();
+            }
+        }
+
+        // Filter products by category
+        function filterByCategory(category) {
+            currentCategory = category;
+            
+            // Update active category button
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            renderProducts();
+        }
+
+        // Filter and search products
+        function filterProducts() {
+            renderProducts();
+        }
+
+        // Sort products
+        function sortProducts() {
+            renderProducts();
+        }
+
+        // Get category icon
+        function getCategoryIcon(category) {
+            const icons = {
+                'keyboard': '⌨️',
+                'mouse': '🖱️',
+                'headphones': '🎧',
+                'monitor': '🖥️',
+                'accessories': '🔌'
+            };
+            return icons[category] || '📦';
+        }
+
+        // Load product image from storage
+        function loadProductImage(product) {
+            if (product.imageFileName) {
+                const imageKey = `primetech_image_${product.imageFileName}`;
+                const savedImage = localStorage.getItem(imageKey);
+                if (savedImage) {
+                    return savedImage;
+                }
+            }
+            return product.image || null;
+        }
+
+        // Get product image
+        function getProductImage(product) {
+            const imageUrl = loadProductImage(product);
+            if (imageUrl) {
+                return `<img src="${imageUrl}" alt="${product.name}" class="product-image" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                        <div class="w-full h-48 bg-gray-200 rounded-lg flex items-center justify-center text-4xl" style="display: none;">
+                            ${getCategoryIcon(product.category)}
+                        </div>`;
+            } else {
+                return `<div class="w-full h-48 bg-gray-200 rounded-lg flex items-center justify-center text-4xl">
+                            ${getCategoryIcon(product.category)}
+                        </div>`;
+            }
+        }
+
+        // Render products in store view
+        function renderProducts() {
+            const container = document.getElementById('productsGrid');
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const sortBy = document.getElementById('sortSelect').value;
+
+            let filteredProducts = products.filter(product => {
+                const matchesCategory = currentCategory === 'all' || product.category === currentCategory;
+                const matchesSearch = product.name.toLowerCase().includes(searchTerm) || 
+                                    product.description.toLowerCase().includes(searchTerm) ||
+                                    product.brand.toLowerCase().includes(searchTerm);
+                return matchesCategory && matchesSearch;
+            });
+
+            // Sort products
+            filteredProducts.sort((a, b) => {
+                switch (sortBy) {
+                    case 'price-low':
+                        return a.price - b.price;
+                    case 'price-high':
+                        return b.price - a.price;
+                    case 'rating':
+                        return b.rating - a.rating;
+                    case 'name':
+                    default:
+                        return a.name.localeCompare(b.name, 'ar');
+                }
+            });
+
+            if (filteredProducts.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full text-center py-12">
+                        <div class="text-6xl mb-4">📦</div>
+                        <h3 class="text-xl font-semibold text-gray-600 mb-2">لا توجد منتجات</h3>
+                        <p class="text-gray-500">جرب البحث بكلمات أخرى أو تصفح فئة مختلفة</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filteredProducts.map(product => `
+                <div class="product-card bg-white rounded-xl shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden">
+                    <div class="p-4">
+                        <div class="mb-4">
+                            ${getProductImage(product)}
+                        </div>
+                        
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-lg">${getCategoryIcon(product.category)}</span>
+                            <div class="flex items-center gap-1">
+                                <span class="text-yellow-500">⭐</span>
+                                <span class="text-sm font-medium">${product.rating}</span>
+                            </div>
+                        </div>
+                        
+                        <h3 class="text-lg font-bold text-gray-800 mb-2 line-clamp-2">${product.name}</h3>
+                        <p class="text-gray-600 text-sm mb-3 line-clamp-2">${product.description}</p>
+                        
+                        <div class="mb-3">
+                            <span class="text-xs text-gray-500">${product.brand} - ${product.model}</span>
+                        </div>
+                        
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="text-2xl font-bold text-amber-400">${product.price} ₪</div>
+                            <div class="text-sm text-gray-500">
+                                ${product.stock > 0 ? `متوفر (${product.stock})` : 'غير متوفر'}
+                            </div>
+                        </div>
+                        
+                        <button onclick="addToCart('${product.id}')" 
+                                ${product.stock === 0 ? 'disabled' : ''}
+                                class="w-full py-2 px-4 rounded-lg transition-colors ${
+                                    product.stock === 0 
+                                        ? 'bg-gray-300 text-gray-500 cursor-not-allowed' 
+                                        : 'bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white shadow-lg'
+                                }">
+                            ${product.stock === 0 ? 'غير متوفر' : '🛒 إضافة للسلة'}
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Render products in admin view
+        function renderAdminProducts() {
+            const container = document.getElementById('adminProductsList');
+            
+            if (products.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12">
+                        <div class="text-6xl mb-4">📦</div>
+                        <h3 class="text-xl font-semibold text-gray-600 mb-2">لا توجد منتجات</h3>
+                        <p class="text-gray-500">ابدأ بإضافة منتج جديد</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = products.map(product => `
+                <div class="bg-gray-50 rounded-lg p-4 flex items-center justify-between">
+                    <div class="flex items-center gap-4">
+                        <div class="w-16 h-16 rounded-lg overflow-hidden bg-gray-200 flex items-center justify-center">
+                            ${product.image ? 
+                                `<img src="${product.image}" alt="${product.name}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                 <div class="w-full h-full flex items-center justify-center text-2xl" style="display: none;">${getCategoryIcon(product.category)}</div>` :
+                                `<span class="text-2xl">${getCategoryIcon(product.category)}</span>`
+                            }
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-gray-800">${product.name}</h4>
+                            <p class="text-sm text-gray-600">${product.brand} - ${product.model}</p>
+                            <div class="flex items-center gap-4 mt-1">
+                                <span class="text-amber-400 font-medium">${product.price} ₪</span>
+                                <span class="text-sm text-gray-500">الكمية: ${product.stock}</span>
+                                <div class="flex items-center gap-1">
+                                    <span class="text-yellow-500">⭐</span>
+                                    <span class="text-sm">${product.rating}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="editProduct('${product.id}')" 
+                                class="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white px-3 py-1 rounded text-sm transition-colors shadow-lg">
+                            ✏️ تعديل
+                        </button>
+                        <button onclick="deleteProduct('${product.id}')" 
+                                class="bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white px-3 py-1 rounded text-sm transition-colors shadow-lg">
+                            🗑️ حذف
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Show add product modal
+        function showAddProduct() {
+            editingProductId = null;
+            document.getElementById('modalTitle').textContent = 'إضافة منتج جديد';
+            document.getElementById('productForm').reset();
+            removeImagePreview();
+            document.getElementById('productModal').classList.remove('hidden');
+            document.getElementById('productModal').classList.add('flex');
+        }
+
+        // Close product modal
+        function closeProductModal() {
+            document.getElementById('productModal').classList.add('hidden');
+            document.getElementById('productModal').classList.remove('flex');
+        }
+
+        // Save product
+        function saveProduct(event) {
+            event.preventDefault();
+            
+            const previewImg = document.getElementById('previewImg');
+            let imageData = null;
+            let imagePath = document.getElementById('productImagePath').value;
+            
+            // Check if there's a base64 image to save
+            if (previewImg.dataset.base64 && previewImg.dataset.filename) {
+                imageData = previewImg.dataset.base64;
+                imagePath = `images/${previewImg.dataset.filename}`;
+                
+                // Save image to localStorage with unique key
+                const imageKey = `primetech_image_${previewImg.dataset.filename}`;
+                localStorage.setItem(imageKey, imageData);
+            }
+            
+            const productData = {
+                id: editingProductId || Date.now().toString(),
+                name: document.getElementById('productName').value,
+                category: document.getElementById('productCategory').value,
+                price: parseFloat(document.getElementById('productPrice').value),
+                description: document.getElementById('productDescription').value,
+                features: document.getElementById('productFeatures').value.split('\n').filter(f => f.trim()),
+                brand: document.getElementById('productBrand').value,
+                model: document.getElementById('productModel').value,
+                stock: parseInt(document.getElementById('productStock').value),
+                rating: parseFloat(document.getElementById('productRating').value),
+                image: imagePath,
+                imageFileName: previewImg.dataset.filename || null,
+                createdAt: editingProductId ? products.find(p => p.id === editingProductId).createdAt : new Date().toISOString(),
+                updatedAt: new Date().toISOString()
+            };
+
+            if (editingProductId) {
+                const index = products.findIndex(p => p.id === editingProductId);
+                products[index] = productData;
+                showNotification(`✅ تم تحديث ${productData.name} بنجاح!`, 'success');
+            } else {
+                products.push(productData);
+                showNotification(`✅ تم إضافة ${productData.name} للمتجر!`, 'success');
+            }
+
+            saveProducts();
+            renderProducts();
+            renderAdminProducts();
+            closeProductModal();
+        }
+
+        // Edit product
+        function editProduct(id) {
+            const product = products.find(p => p.id === id);
+            if (!product) return;
+
+            editingProductId = id;
+            document.getElementById('modalTitle').textContent = 'تعديل المنتج';
+            
+            document.getElementById('productName').value = product.name;
+            document.getElementById('productCategory').value = product.category;
+            document.getElementById('productPrice').value = product.price;
+            document.getElementById('productDescription').value = product.description;
+            document.getElementById('productFeatures').value = product.features.join('\n');
+            document.getElementById('productBrand').value = product.brand;
+            document.getElementById('productModel').value = product.model;
+            document.getElementById('productStock').value = product.stock;
+            document.getElementById('productRating').value = product.rating;
+            document.getElementById('productImagePath').value = product.image || '';
+            
+            // Show image preview if exists
+            const imageUrl = loadProductImage(product);
+            if (imageUrl) {
+                const preview = document.getElementById('imagePreview');
+                const previewImg = document.getElementById('previewImg');
+                previewImg.src = imageUrl;
+                if (product.imageFileName) {
+                    previewImg.dataset.filename = product.imageFileName;
+                    previewImg.dataset.base64 = imageUrl;
+                }
+                preview.classList.remove('hidden');
+            }
+            
+            document.getElementById('productModal').classList.remove('hidden');
+            document.getElementById('productModal').classList.add('flex');
+        }
+
+        // Delete product
+        function deleteProduct(id) {
+            if (confirm('هل أنت متأكد من حذف هذا المنتج؟')) {
+                products = products.filter(p => p.id !== id);
+                saveProducts();
+                renderProducts();
+                renderAdminProducts();
+            }
+        }
+
+        // Add to cart
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product || product.stock === 0) return;
+
+            const existingItem = cart.find(item => item.id === productId);
+            if (existingItem) {
+                if (existingItem.quantity < product.stock) {
+                    existingItem.quantity++;
+                    showNotification(`✅ تم زيادة كمية ${product.name} في السلة`, 'success');
+                } else {
+                    showNotification(`⚠️ الكمية المتوفرة من ${product.name} محدودة`, 'error');
+                    return;
+                }
+            } else {
+                cart.push({
+                    id: productId,
+                    name: product.name,
+                    price: product.price,
+                    quantity: 1,
+                    image: loadProductImage(product)
+                });
+                showNotification(`✅ تم إضافة ${product.name} للسلة`, 'success');
+            }
+
+            saveCart();
+            updateCartUI();
+        }
+
+        // Remove from cart
+        function removeFromCart(productId) {
+            cart = cart.filter(item => item.id !== productId);
+            saveCart();
+            updateCartUI();
+            renderCartItems();
+        }
+
+        // Update cart quantity
+        function updateCartQuantity(productId, change) {
+            const item = cart.find(item => item.id === productId);
+            const product = products.find(p => p.id === productId);
+            
+            if (item && product) {
+                const newQuantity = item.quantity + change;
+                if (newQuantity > 0 && newQuantity <= product.stock) {
+                    item.quantity = newQuantity;
+                } else if (newQuantity <= 0) {
+                    removeFromCart(productId);
+                    return;
+                }
+                saveCart();
+                updateCartUI();
+                renderCartItems();
+            }
+        }
+
+        // Update cart UI
+        function updateCartUI() {
+            const cartCount = cart.reduce((total, item) => total + item.quantity, 0);
+            document.getElementById('cartCount').textContent = cartCount;
+        }
+
+        // Toggle cart modal
+        function toggleCart() {
+            const cartModal = document.getElementById('cartModal');
+            if (cartModal.classList.contains('hidden')) {
+                cartModal.classList.remove('hidden');
+                cartModal.classList.add('flex');
+                renderCartItems();
+            } else {
+                cartModal.classList.add('hidden');
+                cartModal.classList.remove('flex');
+            }
+        }
+
+        // Render cart items
+        function renderCartItems() {
+            const container = document.getElementById('cartItems');
+            const totalElement = document.getElementById('cartTotal');
+
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8">
+                        <div class="text-4xl mb-2">🛒</div>
+                        <p class="text-gray-500">السلة فارغة</p>
+                    </div>
+                `;
+                totalElement.textContent = '0 شيكل';
+                return;
+            }
+
+            let total = 0;
+            container.innerHTML = cart.map(item => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+                
+                return `
+                    <div class="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-lg overflow-hidden bg-gray-200 flex items-center justify-center">
+                                ${item.image ? 
+                                    `<img src="${item.image}" alt="${item.name}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                     <div class="w-full h-full flex items-center justify-center text-lg" style="display: none;">📦</div>` :
+                                    `<span class="text-lg">📦</span>`
+                                }
+                            </div>
+                            <div class="flex-1">
+                                <h4 class="font-medium text-gray-800">${item.name}</h4>
+                                <p class="text-sm text-gray-600">${item.price} شيكل × ${item.quantity}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <div class="flex items-center gap-2">
+                                <button onclick="updateCartQuantity('${item.id}', -1)" 
+                                        class="w-8 h-8 bg-gray-200 hover:bg-gray-300 rounded-full flex items-center justify-center">
+                                    -
+                                </button>
+                                <span class="w-8 text-center">${item.quantity}</span>
+                                <button onclick="updateCartQuantity('${item.id}', 1)" 
+                                        class="w-8 h-8 bg-gray-200 hover:bg-gray-300 rounded-full flex items-center justify-center">
+                                    +
+                                </button>
+                            </div>
+                            <div class="text-lg font-medium text-amber-400 min-w-[80px] text-left">
+                                ${itemTotal.toFixed(2)} ₪
+                            </div>
+                            <button onclick="removeFromCart('${item.id}')" 
+                                    class="text-red-500 hover:text-red-700 p-1">
+                                🗑️
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            totalElement.textContent = `${total.toFixed(2)} شيكل`;
+        }
+
+        // Checkout
+        function checkout() {
+            if (cart.length === 0) return;
+            
+            alert('شكراً لك! تم إرسال طلبك بنجاح. سيتم التواصل معك قريباً.');
+            cart = [];
+            saveCart();
+            updateCartUI();
+            toggleCart();
+        }
+
+        // Export products
+        function exportProducts() {
+            const dataStr = JSON.stringify(products, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `primetech_products_${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // Import products
+        function importProducts(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const importedProducts = JSON.parse(e.target.result);
+                    if (Array.isArray(importedProducts)) {
+                        if (confirm('هل تريد استبدال المنتجات الحالية أم إضافة المنتجات الجديدة؟\nموافق = استبدال، إلغاء = إضافة')) {
+                            products = importedProducts;
+                        } else {
+                            importedProducts.forEach(product => {
+                                product.id = Date.now().toString() + Math.random().toString(36).substr(2, 9);
+                                products.push(product);
+                            });
+                        }
+                        saveProducts();
+                        renderProducts();
+                        renderAdminProducts();
+                        alert('تم استيراد المنتجات بنجاح!');
+                    } else {
+                        alert('ملف JSON غير صحيح!');
+                    }
+                } catch (error) {
+                    alert('خطأ في قراءة الملف!');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            loadAdminPassword();
+            initializeSampleData();
+            loadProducts();
+            loadCart();
+            updateAdminUI();
+        });
+
+        // Close modals when clicking outside
+        document.getElementById('productModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeProductModal();
+            }
+        });
+
+        document.getElementById('cartModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                toggleCart();
+            }
+        });
+
+        document.getElementById('adminLoginModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeAdminLogin();
+            }
+        });
+
+        document.getElementById('passwordModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closePasswordModal();
+            }
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'989f10d175c3e0d7',t:'MTc1OTY4OTgxOC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
